@@ -1,0 +1,51 @@
+---
+description: JS/TS 编码规范，包含类设计和注释要求
+globs: "**/*.{js,ts}"
+alwaysApply: false
+---
+
+# 编码规范
+
+## 类与函数组织
+
+当某个功能模块包含 **2 个及以上函数** 时，应封装为 class：
+
+```typescript
+// ❌ 同一功能散落多个独立函数
+export function clonePage(url: string) { ... }
+export function parseClonedHtml(html: string) { ... }
+export function saveClonedPage(path: string) { ... }
+
+// ✅ 封装为 class
+export class PageCloner {
+  clone(url: string) { ... }
+  parseHtml(html: string) { ... }
+  save(path: string) { ... }
+}
+```
+
+单一职责的工具函数可以保持独立，不需要强制封装。
+
+## 注释规范
+
+所有 function、class 必须使用 **JSDoc 中文注释**，包含：
+- 功能说明
+- `@param` 参数含义
+- `@returns` 返回值含义
+
+```typescript
+/**
+ * 页面克隆器，负责抓取远程网页并保存到本地
+ */
+export class PageCloner {
+  /**
+   * 克隆指定 URL 的页面
+   * @param url - 目标页面地址
+   * @param options - 克隆配置选项
+   * @returns 克隆后的本地文件路径
+   */
+  async clone(url: string, options: CloneOptions): Promise<string> {
+    // ...
+  }
+}
+```

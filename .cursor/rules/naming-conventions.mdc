@@ -1,0 +1,45 @@
+---
+description: 项目命名规范与目录结构约定
+alwaysApply: true
+---
+
+# 命名与目录规范
+
+## 目录命名
+
+使用 **camelCase（驼峰）** 命名目录：
+
+```
+✅ extension/contentParser/
+✅ extension/aiService/
+❌ extension/content-parser/
+❌ extension/ai_service/
+```
+
+## 文件命名
+
+使用 **kebab-case（短横线）** 命名文件：
+
+```
+✅ cache-store.js
+✅ segment-extractor.js
+❌ cacheStore.js
+❌ segment_extractor.js
+```
+
+## 目录结构
+
+- 同一功能的所有文件放在同一目录下
+- 目录名应体现其功能用途
+- 公共模块放在 `shared/` 目录
+- 各功能模块独立组织，通过消息路由协作
+
+```
+extension/
+  shared/
+    cache-store.js
+  background/
+    service-worker.js
+  content/
+    content.js
+```

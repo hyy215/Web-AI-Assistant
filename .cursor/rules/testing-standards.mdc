@@ -1,0 +1,59 @@
+---
+description: 测试编写规范，定义测试范围、文件组织和编写约定
+globs: "**/*.test.{js,ts}"
+alwaysApply: false
+---
+
+# 测试编写规范
+
+## 测试范围
+
+关注**核心功能流程**的输入输出是否符合预期，不要求测试单个方法的每个分支：
+
+- ✅ HTML 段落提取是否准确（各种 DOM 结构 → 提取结果）
+- ✅ 缓存读写流程是否正确（save → load → 过期 → 清除）
+- ✅ API 响应解析是否可靠（各种格式 → 解析结果/异常）
+- ❌ 纯 UI 展示、样式调整、配置变更、文档修改
+
+## 文件组织
+
+- 测试文件与源文件**同目录**，使用 `.test` 后缀
+- 示例：`extension/shared/cache-store.js` → `extension/shared/cache-store.test.js`
+
+## 测试框架与工具
+
+- 框架：vitest + happy-dom（提供 DOM 环境）
+- Chrome API mock：`test/chrome-mock.js` 的 `createChromeMock()`
+- 源文件加载：`test/load-script.js` 的 `loadScript(path, deps, options)`
+  - `deps`：注入依赖（如 `{ chrome: createChromeMock() }`）
+  - `options.stripInit`：剥离 `// --- 初始化功能模块 ---` 之后的代码
+
+## 编写约定
+
+```javascript
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { loadScript } from '../../test/load-script.js';
+import { createChromeMock } from '../../test/chrome-mock.js';
+
+let TargetClass;
+
+beforeAll(() => {
+  const chrome = createChromeMock();
+  const classes = loadScript('模块路径', { chrome }, { stripInit: true });
+  TargetClass = classes.TargetClass;
+});
+
+describe('TargetClass - 功能流程描述', () => {
+  // 每个 it 测试一个完整的输入→输出流程
+  it('场景描述（中文）', () => {
+    // arrange → act → assert
+  });
+});
+```
+
+### 要点
+
+- `describe` 和 `it` 描述使用**中文**，与 JSDoc 风格一致
+- 每个 `it` 测试一个完整的功能流程，不是单个方法的单个分支
+- `beforeEach` 重置共享状态（如清空 mock storage）
+- 涉及 DOM 测试时，`beforeEach` 中清空 `document.body.innerHTML`

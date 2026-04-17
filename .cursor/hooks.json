@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "type": "prompt",
+        "prompt": "即将执行 git commit，必须按顺序完成以下两步，全部通过才允许提交：\n\n第一步：Code Review\n运行 git diff --cached 查看待提交的变更，检查是否存在：明显的逻辑错误、遗漏的错误处理、硬编码的敏感信息、与项目规范不符的代码（参考 .cursor/rules/）。如果发现问题，拒绝提交并说明需要修复的内容。\n\n第二步：运行测试\nReview 通过后，运行 pnpm test 执行单元测试。如果测试失败，拒绝提交并说明失败原因。\n\n两步全部通过后，允许提交。",
+        "matcher": "^git commit",
+        "timeout": 30
+      }
+    ],
+    "stop": [
+      {
+        "type": "prompt",
+        "prompt": "如果本次会话中编辑了 JS/TS 代码文件，运行 linter（pnpm lint）检查是否存在语法错误、类型错误或代码规范问题。如果有错误，直接修复。如果项目尚未配置 linter，跳过此步骤。",
+        "loop_limit": 1
+      },
+      {
+        "type": "prompt",
+        "prompt": "检查本次会话中是否有以下变更：新增/删除/重命名文件或目录、文件职责发生显著变化、项目结构调整。如果有，检查 README.md 的「项目结构」部分是否需要同步更新。需要更新就直接修改，不需要则不做任何操作。",
+        "loop_limit": 1
+      }
+    ]
+  }
+}

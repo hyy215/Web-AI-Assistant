@@ -1,0 +1,16 @@
+{
+  "name": "web-ai-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "基于 LLM 的 AI 浏览器助手 Chrome 扩展，支持翻译、内容汇总、AI 对话等功能",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.40",
+    "happy-dom": "^20.9.0",
+    "vitest": "^4.1.4"
+  }
+}

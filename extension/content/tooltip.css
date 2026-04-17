@@ -1,0 +1,36 @@
+.translated {
+  position: relative;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
+  cursor: help;
+}
+
+.translated:hover::after {
+  content: attr(data-original-text);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 450px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  z-index: 2147483647;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  animation: _translator_fadeIn 0.15s ease-out;
+}
+
+@keyframes _translator_fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

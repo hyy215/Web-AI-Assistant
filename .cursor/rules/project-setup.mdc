@@ -1,0 +1,19 @@
+---
+description: 项目基础设施约定
+alwaysApply: true
+---
+
+# 项目基础设施
+
+## 包管理器
+
+项目统一使用 **pnpm**，禁止使用 npm 或 yarn：
+
+```bash
+✅ pnpm install
+✅ pnpm add <package>
+✅ pnpm run <script>
+
+❌ npm install
+❌ yarn add
+```
