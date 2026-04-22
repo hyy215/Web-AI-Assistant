@@ -1,3 +1,5 @@
+importScripts("/shared/llm-api.js", "/articleComposer/article-service.js");
+
 /**
  * 翻译服务，负责调用 LLM API 进行文本翻译
  * 包含请求队列管理，串行化 API 调用以避免并发速率限制
@@ -22,24 +24,13 @@ class TranslateService {
   }
 
   /**
-   * 根据基础地址构建完整的 API 端点 URL
-   * @param {string} baseUrl - API 基础地址
-   * @returns {string} 完整的 chat/completions 端点地址
-   */
-  buildApiUrl(baseUrl) {
-    const base = baseUrl.replace(/\/+$/, "");
-    const endpoint = base.endsWith("/v1") ? "chat/completions" : "v1/chat/completions";
-    return base + "/" + endpoint;
-  }
-
-  /**
    * 批量翻译文本段落，包含重试机制
    * @param {object} config - API 配置（含 apiBaseUrl、apiKey、modelName）
    * @param {string[]} segments - 待翻译的文本段落数组
    * @returns {Promise<string[]>} 翻译后的文本数组，长度与输入一致
    */
   async translateBatch(config, segments) {
-    const url = this.buildApiUrl(config.apiBaseUrl);
+    const url = LlmApi.buildApiUrl(config.apiBaseUrl);
     const body = JSON.stringify({
       model: config.modelName,
       temperature: 0.2,
@@ -148,6 +139,7 @@ class TranslateService {
 // --- 初始化功能模块 ---
 
 const translateService = new TranslateService();
+const articleService = new ArticleService();
 
 /**
  * 消息路由中心，根据 msg.type 分发到对应的功能模块处理。
@@ -160,6 +152,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       .then((config) => translateService.enqueue(config, msg.segments))
       .then(
         (results) => sendResponse({ ok: true, results }),
+        (err) => sendResponse({ ok: false, error: err.message })
+      );
+    return true;
+  }
+
+  if (msg.type === "API_COMPOSE_ARTICLE") {
+    chrome.storage.sync
+      .get({ apiBaseUrl: "", apiKey: "", modelName: "" })
+      .then((config) => articleService.compose(config, msg.payload))
+      .then(
+        (markdown) => sendResponse({ ok: true, markdown }),
         (err) => sendResponse({ ok: false, error: err.message })
       );
     return true;

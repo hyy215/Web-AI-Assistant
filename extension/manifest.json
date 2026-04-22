@@ -11,7 +11,11 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["shared/cache-store.js", "content/content.js"],
+      "js": [
+        "shared/cache-store.js",
+        "articleComposer/content-collector.js",
+        "content/content.js"
+      ],
       "css": ["content/tooltip.css"],
       "run_at": "document_idle"
     }

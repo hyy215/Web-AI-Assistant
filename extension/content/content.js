@@ -270,6 +270,7 @@
   // --- 初始化功能模块 ---
 
   const translator = new PageTranslator();
+  const collector = new ContentCollector();
 
   /**
    * Content Script 消息路由，根据 msg.type 分发到对应的功能模块。
@@ -285,6 +286,16 @@
         .then((res) => sendResponse({ ok: true, ...res }))
         .catch((err) => sendResponse({ ok: false, error: err.message }));
       return true;
+    }
+
+    if (msg.type === "COLLECT_ARTICLE_CONTENT") {
+      try {
+        const result = collector.collect();
+        sendResponse({ ok: true, ...result });
+      } catch (err) {
+        sendResponse({ ok: false, error: err.message });
+      }
+      return;
     }
 
     if (msg.type === "GET_STATUS") {

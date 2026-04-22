@@ -8,7 +8,12 @@ beforeAll(() => {
   const chromeMock = createChromeMock();
   const classes = loadScript(
     'background/service-worker.js',
-    { chrome: chromeMock },
+    {
+      chrome: chromeMock,
+      importScripts: () => {},
+      LlmApi: { buildApiUrl: () => '' },
+      ArticleService: class {},
+    },
     { stripInit: true }
   );
   TranslateService = classes.TranslateService;
@@ -57,30 +62,3 @@ describe('TranslateService.parseResponse - API 响应解析流程', () => {
   });
 });
 
-describe('TranslateService.buildApiUrl - API 地址构建', () => {
-  let service;
-
-  beforeEach(() => {
-    service = new TranslateService();
-  });
-
-  it('以 /v1 结尾的地址追加 chat/completions', () => {
-    expect(service.buildApiUrl('https://api.openai.com/v1'))
-      .toBe('https://api.openai.com/v1/chat/completions');
-  });
-
-  it('不以 /v1 结尾的地址追加 v1/chat/completions', () => {
-    expect(service.buildApiUrl('https://api.example.com'))
-      .toBe('https://api.example.com/v1/chat/completions');
-  });
-
-  it('自动去除尾部多余斜杠', () => {
-    expect(service.buildApiUrl('https://api.openai.com/v1///'))
-      .toBe('https://api.openai.com/v1/chat/completions');
-  });
-
-  it('处理仅有域名的地址', () => {
-    expect(service.buildApiUrl('https://my-llm-proxy.com'))
-      .toBe('https://my-llm-proxy.com/v1/chat/completions');
-  });
-});

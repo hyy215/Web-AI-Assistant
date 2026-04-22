@@ -5,12 +5,12 @@
 ## 已实现功能
 
 - **网页翻译**：一键翻译英文网页为中文，支持翻译缓存和悬浮查看原文
+- **整理成文章**：提取当前网页的正文，调用 LLM 生成结构清晰的中文 Markdown 文章，在新标签页中预览、复制或下载
 
 ## 规划中功能
 
 - 网页内容汇总
 - AI 对话
-- 内容选择整理成文章
 
 ## 安装
 
@@ -47,12 +47,18 @@
 extension/
 ├── manifest.json              # Chrome 扩展配置
 ├── shared/
-│   └── cache-store.js         # CacheStore - 通用缓存管理
+│   ├── cache-store.js         # CacheStore - 通用缓存管理
+│   └── llm-api.js             # LlmApi - OpenAI 兼容端点构建（公共 LLM 工具）
 ├── background/
-│   └── service-worker.js      # 消息路由 + TranslateService（翻译 API 调用）
+│   └── service-worker.js      # 消息路由 + TranslateService / ArticleService
 ├── content/
 │   ├── content.js             # 消息路由 + SegmentExtractor / TranslationOverlay / PageTranslator
 │   └── tooltip.css            # 悬浮原文提示样式
+├── articleComposer/
+│   ├── content-collector.js   # ContentCollector - 网页正文采集与 Markdown 初稿生成
+│   ├── article-service.js     # ArticleService - 调用 LLM 整理成 Markdown 文章
+│   ├── article-viewer.html    # 整理结果展示页
+│   └── article-viewer.js      # MarkdownRenderer / ArticleViewer - 预览与复制/下载
 ├── popup/
 │   ├── popup.html             # 功能面板页面
 │   └── popup.js               # PopupController - 功能入口与状态展示
